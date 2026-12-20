@@ -235,12 +235,25 @@ function drawObject(c: Ctx, o: WorldObject) {
   else if (o.kind === 'mailbox') drawMailbox(c)
   else if (o.kind === 'net') drawNet(c, o)
   else if (o.kind === 'sign') drawSign(c)
+  else if (o.kind === 'npc') drawPlayer(c, o.facing ?? 'down', 0, NPC_OUTFITS[o.outfit ?? 0])
 }
 
 // ---- Player -----------------------------------------------------------------
 // Placeholder girl-with-a-bun sprite, 16x16. frame 0 = standing, 1/2 = steps.
 
-function drawPlayer(c: Ctx, dir: Direction, frame: number) {
+type Outfit = { hair: Shade; dress: Shade; trim: Shade; bun: boolean }
+
+const PLAYER_OUTFIT: Outfit = { hair: DARK, dress: MID, trim: LAV, bun: true }
+
+/** Looks for the volleyball players. Add more here and reference them by index in world.ts. */
+const NPC_OUTFITS: Outfit[] = [
+  { hair: DARK, dress: DARK, trim: MID, bun: false },
+  { hair: MID, dress: LAV, trim: MID, bun: true },
+  { hair: DARK, dress: LAV, trim: DARK, bun: false },
+  { hair: MID, dress: DARK, trim: LAV, bun: false },
+]
+
+function drawPlayer(c: Ctx, dir: Direction, frame: number, outfit: Outfit = PLAYER_OUTFIT) {
   if (dir === 'right') {
     c.translate(TILE, 0)
     c.scale(-1, 1)
@@ -260,31 +273,31 @@ function drawPlayer(c: Ctx, dir: Direction, frame: number) {
 
   // dress + arms
   if (side) {
-    r(MID, 5, 9, 6, 4)
-    r(LAV, 5, 12, 6, 1)
+    r(outfit.dress, 5, 9, 6, 4)
+    r(outfit.trim, 5, 12, 6, 1)
     r(LIGHT, 7, 10, 2, 3)
   } else {
-    r(MID, 4, 9, 8, 4)
-    r(LAV, 4, 12, 8, 1)
+    r(outfit.dress, 4, 9, 8, 4)
+    r(outfit.trim, 4, 12, 8, 1)
     r(LIGHT, 3, 10, 1, 3)
     r(LIGHT, 12, 10, 1, 3)
   }
 
   // head
-  r(DARK, 6, 0, 4, 2) // bun
-  r(DARK, 4, 1, 8, 4)
+  if (outfit.bun) r(outfit.hair, 6, 0, 4, 2)
+  r(outfit.hair, 4, 1, 8, 4)
   if (dir === 'up') {
-    r(DARK, 4, 1, 8, 8)
+    r(outfit.hair, 4, 1, 8, 8)
   } else if (dir === 'down') {
-    r(DARK, 4, 5, 1, 4)
-    r(DARK, 11, 5, 1, 4)
+    r(outfit.hair, 4, 5, 1, 4)
+    r(outfit.hair, 11, 5, 1, 4)
     r(LIGHT, 5, 5, 6, 4)
     r(DARK, 6, 6, 1, 2)
     r(DARK, 9, 6, 1, 2)
     r(LAV, 5, 8, 1, 1)
     r(LAV, 10, 8, 1, 1)
   } else {
-    r(DARK, 8, 3, 4, 6)
+    r(outfit.hair, 8, 3, 4, 6)
     r(LIGHT, 4, 5, 4, 4)
     r(DARK, 5, 6, 1, 2)
     r(LAV, 4, 8, 1, 1)

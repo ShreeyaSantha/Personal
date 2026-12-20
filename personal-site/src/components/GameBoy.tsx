@@ -142,7 +142,7 @@ export default function GameBoy({ menuOpen, onOpenMenu }: Props) {
             />
           </div>
           <div className="gb-brand">
-            SHREEYA<i>BOY</i>
+            SHREEYA&apos;S<i>WORLD</i>
           </div>
         </div>
 

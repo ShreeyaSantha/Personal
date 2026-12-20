@@ -7,12 +7,14 @@ import {
   signLines,
 } from './content'
 
+import type { Direction } from './input'
+
 export const MAP_W = 32
 export const MAP_H = 26
 
 export const T = { GRASS: 0, TREE: 1, PATH: 2, FLOWER: 3, SAND: 4 } as const
 
-export type ObjectKind = 'house' | 'library' | 'arcade' | 'cafe' | 'shelf' | 'mailbox' | 'net' | 'sign'
+export type ObjectKind = 'house' | 'library' | 'arcade' | 'cafe' | 'shelf' | 'mailbox' | 'net' | 'sign' | 'npc'
 
 export type Interaction =
   | { kind: 'dialogue'; lines: string[]; speaker: string }
@@ -30,7 +32,11 @@ export type WorldObject = {
   label?: string
   /** Which tile column (from the left of the building) holds the door */
   doorCol?: number
-  interaction: Interaction
+  /** Decorative people (kind 'npc') have no interaction: they're just solid scenery. */
+  interaction?: Interaction
+  /** For 'npc': which way they face, and which outfit (see NPC_OUTFITS in sprites.ts) */
+  facing?: Direction
+  outfit?: number
 }
 
 export const SPAWN = { x: 4, y: 8 }
@@ -50,6 +56,13 @@ export function createObjects(touch: boolean): WorldObject[] {
     { id: 'mailbox', kind: 'mailbox', x: 27, y: 15, w: 1, h: 1, interaction: { kind: 'contact' } },
     { id: 'net', kind: 'net', x: 8, y: 20, w: 1, h: 4, interaction: talk(courtLines) },
     { id: SIGN_ID, kind: 'sign', x: 6, y: 10, w: 1, h: 1, interaction: talk(signLines(touch), 'SIGN') },
+    // Volleyball players: two teams, one each side of the net.
+    { id: 'npc1', kind: 'npc', x: 5, y: 21, w: 1, h: 1, facing: 'right', outfit: 0 },
+    { id: 'npc2', kind: 'npc', x: 6, y: 23, w: 1, h: 1, facing: 'right', outfit: 1 },
+    { id: 'npc3', kind: 'npc', x: 4, y: 20, w: 1, h: 1, facing: 'right', outfit: 2 },
+    { id: 'npc4', kind: 'npc', x: 11, y: 21, w: 1, h: 1, facing: 'left', outfit: 3 },
+    { id: 'npc5', kind: 'npc', x: 11, y: 23, w: 1, h: 1, facing: 'left', outfit: 0 },
+    { id: 'npc6', kind: 'npc', x: 12, y: 20, w: 1, h: 1, facing: 'left', outfit: 1 },
   ]
 }
 

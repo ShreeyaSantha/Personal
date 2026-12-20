@@ -157,9 +157,9 @@ export function createGame({ canvas, input, touch, onOpenMenu }: GameOptions): G
 
   function interact() {
     const target = facingTile()
-    const obj = world.objectAt(target.x, target.y)
-    if (!obj) return
-    const i = obj.interaction
+    const i = world.objectAt(target.x, target.y)?.interaction
+    if (!i) return
+    const obj = world.objectAt(target.x, target.y)!
     if (i.kind === 'dialogue') {
       openDialogue(i.lines, i.speaker)
     } else if (i.kind === 'projects') {
@@ -340,7 +340,9 @@ export function createGame({ canvas, input, touch, onOpenMenu }: GameOptions): G
       const sx = o.x * TILE - camX
       const sy = o.y * TILE - camY
       if (sx > SCREEN_W || sy > SCREEN_H || sx + o.w * TILE < 0 || sy + o.h * TILE < 0) continue
-      ctx.drawImage(atlas.objects[o.id], sx, sy)
+      // Volleyball players bounce on their toes, out of step with each other.
+      const bob = o.kind === 'npc' && !reduceMotion ? -(Math.floor(time / 320 + o.x * 3 + o.y) % 2) : 0
+      ctx.drawImage(atlas.objects[o.id], sx, sy + bob)
       if (o.label) {
         const off = signTextOffset(o)
         text(o.label, sx + off.x, sy + off.y, DARK)
@@ -359,7 +361,7 @@ export function createGame({ canvas, input, touch, onOpenMenu }: GameOptions): G
     ctx.drawImage(atlas.player[player.dir][playerFrame()], sx, sy)
 
     // "press A" bubble when facing something interactive
-    if (mode === 'explore' && !player.moving && facingObject()) {
+    if (mode === 'explore' && !player.moving && facingObject()?.interaction) {
       const bob = reduceMotion ? 0 : Math.round(Math.sin(time / 180))
       const bx = sx + 1
       const by = sy - 16 + bob
